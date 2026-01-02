@@ -1,0 +1,44 @@
+name: Initialize Branch Structure
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  create-branches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Create `qa` from `main`
+      - name: Create QA branch
+        run: |
+          git branch qa
+          git push origin qa
+
+      # Create `dev` from `qa`
+      - name: Create Dev branch
+        run: |
+          git checkout qa
+          git branch dev
+          git push origin dev
+
+
+
+      # Update README.txt on the `dv` branch
+      - name: Create or update README on dv branch
+        run: |
+          git checkout dev
+          # Create a dv branch from dev
+          git branch dv
+          git push origin dv
+          # Switch to dv and update README.txt
+          git checkout dv
+          echo "Initialized by automation" >> README.txt
+          git add README.txt
+          git commit -m "Update README in dv branch"
+          git push origin dv
